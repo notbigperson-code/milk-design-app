@@ -1,0 +1,843 @@
+<title>나만의 우유 설계</title>
+<style>
+  :root {
+    --bg: #faf6ee;
+    --surface: #ffffff;
+    --surface-2: #f2ead9;
+    --text: #241f18;
+    --text-muted: #756c5a;
+    --accent: #b3811f;
+    --accent-strong: #8f6415;
+    --accent-soft: #ecd6a2;
+    --teal: #3c6b60;
+    --teal-soft: #d9e6e1;
+    --line: #e4d9c3;
+    --shadow: 0 1px 2px rgba(36, 31, 24, 0.06), 0 10px 28px -14px rgba(36, 31, 24, 0.22);
+    --radius: 16px;
+    --font-display: "Noto Serif KR", "Source Han Serif K", "Nanum Myeongjo", Georgia, serif;
+    --font-body: "Pretendard", "Noto Sans KR", "Apple SD Gothic Neo", "Malgun Gothic", sans-serif;
+    --font-mono: "IBM Plex Mono", "D2Coding", ui-monospace, "Consolas", monospace;
+  }
+
+  @media (prefers-color-scheme: dark) {
+    :root {
+      --bg: #14181a;
+      --surface: #1c2225;
+      --surface-2: #242b2e;
+      --text: #ede7da;
+      --text-muted: #a7a08e;
+      --accent: #e0ac47;
+      --accent-strong: #f0c06a;
+      --accent-soft: #4a3d20;
+      --teal: #7ab6a6;
+      --teal-soft: #22322d;
+      --line: #333b3c;
+      --shadow: 0 1px 2px rgba(0, 0, 0, 0.3), 0 10px 28px -14px rgba(0, 0, 0, 0.5);
+    }
+  }
+  :root[data-theme="dark"] {
+    --bg: #14181a;
+    --surface: #1c2225;
+    --surface-2: #242b2e;
+    --text: #ede7da;
+    --text-muted: #a7a08e;
+    --accent: #e0ac47;
+    --accent-strong: #f0c06a;
+    --accent-soft: #4a3d20;
+    --teal: #7ab6a6;
+    --teal-soft: #22322d;
+    --line: #333b3c;
+    --shadow: 0 1px 2px rgba(0, 0, 0, 0.3), 0 10px 28px -14px rgba(0, 0, 0, 0.5);
+  }
+  :root[data-theme="light"] {
+    --bg: #faf6ee;
+    --surface: #ffffff;
+    --surface-2: #f2ead9;
+    --text: #241f18;
+    --text-muted: #756c5a;
+    --accent: #b3811f;
+    --accent-strong: #8f6415;
+    --accent-soft: #ecd6a2;
+    --teal: #3c6b60;
+    --teal-soft: #d9e6e1;
+    --line: #e4d9c3;
+    --shadow: 0 1px 2px rgba(36, 31, 24, 0.06), 0 10px 28px -14px rgba(36, 31, 24, 0.22);
+  }
+
+  * { box-sizing: border-box; }
+  body {
+    margin: 0;
+    background: var(--bg);
+    color: var(--text);
+    font-family: var(--font-body);
+    line-height: 1.6;
+    -webkit-font-smoothing: antialiased;
+  }
+  ::selection { background: var(--accent-soft); }
+
+  .page {
+    max-width: 1180px;
+    margin: 0 auto;
+    padding: 40px 24px 64px;
+  }
+
+  header.hero {
+    display: flex;
+    flex-direction: column;
+    gap: 14px;
+    padding-bottom: 28px;
+    margin-bottom: 32px;
+    border-bottom: 1px solid var(--line);
+  }
+  .eyebrow {
+    font-family: var(--font-mono);
+    font-size: 12px;
+    letter-spacing: 0.12em;
+    text-transform: uppercase;
+    color: var(--teal);
+    display: flex;
+    align-items: center;
+    gap: 8px;
+  }
+  .eyebrow::before {
+    content: "";
+    width: 7px;
+    height: 7px;
+    border-radius: 50%;
+    background: var(--teal);
+    display: inline-block;
+  }
+  h1 {
+    font-family: var(--font-display);
+    font-weight: 600;
+    font-size: clamp(30px, 4vw, 44px);
+    margin: 0;
+    text-wrap: balance;
+    letter-spacing: -0.01em;
+  }
+  .subtitle {
+    max-width: 62ch;
+    color: var(--text-muted);
+    font-size: 16px;
+    margin: 0;
+  }
+  .process {
+    display: flex;
+    flex-wrap: wrap;
+    gap: 6px 0;
+    font-family: var(--font-mono);
+    font-size: 12.5px;
+    color: var(--text-muted);
+    margin-top: 6px;
+  }
+  .process span.step { color: var(--text); }
+  .process span.arrow { margin: 0 10px; color: var(--line); }
+
+  main.grid {
+    display: grid;
+    grid-template-columns: minmax(0, 1.05fr) minmax(0, 1fr);
+    gap: 24px;
+    align-items: start;
+  }
+  @media (max-width: 880px) {
+    main.grid { grid-template-columns: 1fr; }
+  }
+
+  .card {
+    background: var(--surface);
+    border: 1px solid var(--line);
+    border-radius: var(--radius);
+    box-shadow: var(--shadow);
+    padding: 24px;
+  }
+  .card + .card { margin-top: 20px; }
+  .card h2 {
+    font-family: var(--font-display);
+    font-size: 19px;
+    font-weight: 600;
+    margin: 0 0 4px;
+  }
+  .card .card-note {
+    color: var(--text-muted);
+    font-size: 13px;
+    margin: 0 0 18px;
+  }
+
+  .control {
+    margin-bottom: 20px;
+  }
+  .control:last-child { margin-bottom: 0; }
+  .control-label {
+    display: flex;
+    justify-content: space-between;
+    align-items: baseline;
+    font-size: 14px;
+    font-weight: 600;
+    margin-bottom: 8px;
+  }
+  .control-label .readout {
+    font-family: var(--font-mono);
+    font-variant-numeric: tabular-nums;
+    color: var(--accent-strong);
+    font-weight: 600;
+  }
+  input[type="range"] {
+    -webkit-appearance: none;
+    width: 100%;
+    height: 6px;
+    border-radius: 999px;
+    background: linear-gradient(to right, var(--accent) 0%, var(--accent) var(--fill, 50%), var(--surface-2) var(--fill, 50%), var(--surface-2) 100%);
+    outline: none;
+  }
+  input[type="range"]::-webkit-slider-thumb {
+    -webkit-appearance: none;
+    width: 20px;
+    height: 20px;
+    border-radius: 50%;
+    background: var(--surface);
+    border: 3px solid var(--accent-strong);
+    box-shadow: 0 1px 4px rgba(0, 0, 0, 0.25);
+    cursor: pointer;
+  }
+  input[type="range"]::-moz-range-thumb {
+    width: 14px;
+    height: 14px;
+    border-radius: 50%;
+    background: var(--surface);
+    border: 3px solid var(--accent-strong);
+    cursor: pointer;
+  }
+  .scale-labels {
+    display: flex;
+    justify-content: space-between;
+    font-size: 11.5px;
+    color: var(--text-muted);
+    margin-top: 4px;
+  }
+
+  .viz-wrap {
+    display: flex;
+    gap: 20px;
+    align-items: flex-start;
+  }
+  .viz-canvas-shell {
+    flex: 0 0 auto;
+    position: relative;
+  }
+  canvas#glass {
+    width: 190px;
+    height: 230px;
+    display: block;
+  }
+  .legend {
+    display: flex;
+    flex-direction: column;
+    gap: 10px;
+    font-size: 13px;
+    color: var(--text-muted);
+    padding-top: 8px;
+  }
+  .legend-row { display: flex; align-items: center; gap: 8px; }
+  .legend-dot {
+    width: 13px; height: 13px; border-radius: 50%; flex: none;
+    background: radial-gradient(circle at 35% 30%, #fffdf6, var(--accent-soft) 70%);
+    border: 1px solid var(--accent);
+  }
+  .legend-dot.small { width: 6px; height: 6px; }
+
+  .reset-row {
+    display: flex;
+    justify-content: flex-end;
+    margin-top: 4px;
+  }
+  button.reset {
+    font-family: var(--font-mono);
+    font-size: 12px;
+    color: var(--text-muted);
+    background: none;
+    border: 1px solid var(--line);
+    border-radius: 999px;
+    padding: 6px 14px;
+    cursor: pointer;
+  }
+  button.reset:hover { border-color: var(--accent); color: var(--accent-strong); }
+  button.reset:focus-visible { outline: 2px solid var(--accent); outline-offset: 2px; }
+
+  .stat {
+    margin-bottom: 18px;
+  }
+  .stat:last-child { margin-bottom: 0; }
+  .stat-head {
+    display: flex;
+    justify-content: space-between;
+    align-items: baseline;
+    font-size: 13.5px;
+    margin-bottom: 6px;
+  }
+  .stat-head .label { font-weight: 600; }
+  .stat-head .value {
+    font-family: var(--font-mono);
+    font-variant-numeric: tabular-nums;
+    color: var(--accent-strong);
+  }
+  .meter {
+    height: 8px;
+    border-radius: 999px;
+    background: var(--surface-2);
+    overflow: hidden;
+  }
+  .meter > i {
+    display: block;
+    height: 100%;
+    background: var(--accent);
+    border-radius: 999px 0 0 999px;
+    transition: width 0.35s ease;
+  }
+  .stat.tone-teal .meter > i { background: var(--teal); }
+  .stat.tone-teal .stat-head .value { color: var(--teal); }
+
+  .kv-row {
+    display: flex;
+    justify-content: space-between;
+    align-items: baseline;
+    padding: 10px 0;
+    border-top: 1px solid var(--line);
+    font-size: 14px;
+  }
+  .kv-row:first-of-type { border-top: none; padding-top: 0; }
+  .kv-row .k { color: var(--text-muted); }
+  .kv-row .v {
+    font-weight: 600;
+    text-align: right;
+  }
+  .kv-row .v .unit {
+    font-family: var(--font-mono);
+    font-size: 12px;
+    color: var(--text-muted);
+    font-weight: 400;
+    margin-left: 4px;
+  }
+
+  details.principle {
+    border: 1px solid var(--line);
+    border-radius: 12px;
+    padding: 4px 16px;
+    margin-top: 12px;
+    background: var(--surface-2);
+  }
+  details.principle + details.principle { margin-top: 10px; }
+  details.principle summary {
+    cursor: pointer;
+    padding: 12px 0;
+    font-weight: 600;
+    font-size: 14px;
+    list-style: none;
+    display: flex;
+    align-items: center;
+    justify-content: space-between;
+  }
+  details.principle summary::-webkit-details-marker { display: none; }
+  details.principle summary::after {
+    content: "+";
+    font-family: var(--font-mono);
+    color: var(--accent-strong);
+    font-size: 18px;
+    transition: transform 0.2s ease;
+  }
+  details.principle[open] summary::after { content: "\2212"; }
+  details.principle summary:focus-visible { outline: 2px solid var(--accent); outline-offset: 3px; }
+  .principle-body {
+    padding: 0 0 16px;
+    font-size: 13.5px;
+    color: var(--text-muted);
+  }
+  .principle-body p { margin: 0 0 10px; }
+  .principle-body p:last-child { margin-bottom: 0; }
+  .principle-body strong { color: var(--text); }
+
+  .match-name {
+    font-family: var(--font-display);
+    font-size: 20px;
+    font-weight: 600;
+    margin: 0 0 2px;
+  }
+  .match-desc {
+    color: var(--text-muted);
+    font-size: 13.5px;
+    margin: 0 0 16px;
+  }
+  .table-scroll { overflow-x: auto; }
+  table.compare {
+    width: 100%;
+    border-collapse: collapse;
+    font-size: 13.5px;
+    min-width: 420px;
+  }
+  table.compare caption { text-align: left; }
+  table.compare th, table.compare td {
+    padding: 9px 10px;
+    text-align: right;
+    border-bottom: 1px solid var(--line);
+    font-variant-numeric: tabular-nums;
+  }
+  table.compare th:first-child, table.compare td:first-child {
+    text-align: left;
+    font-variant-numeric: normal;
+  }
+  table.compare thead th {
+    font-weight: 600;
+    color: var(--text-muted);
+    font-size: 12px;
+    text-transform: uppercase;
+    letter-spacing: 0.04em;
+    border-bottom: 1px solid var(--line);
+  }
+  table.compare thead th.mine { color: var(--accent-strong); }
+
+  footer {
+    margin-top: 36px;
+    padding-top: 20px;
+    border-top: 1px solid var(--line);
+    font-size: 12.5px;
+    color: var(--text-muted);
+    display: flex;
+    flex-wrap: wrap;
+    gap: 8px 20px;
+  }
+  footer .tag {
+    font-family: var(--font-mono);
+    border: 1px solid var(--line);
+    border-radius: 999px;
+    padding: 2px 10px;
+  }
+
+  @media (prefers-reduced-motion: reduce) {
+    .meter > i, details.principle summary::after { transition: none; }
+  }
+</style>
+
+<div class="page">
+  <header class="hero">
+    <div class="eyebrow">식품공학 자율활동 · 교육용 웹앱 프로토타입</div>
+    <h1>나만의 우유 설계</h1>
+    <p class="subtitle">
+      우유 가공 공정(유지방 함량·균질화 정도)을 직접 조절하며 제품 특성이 어떻게 달라지는지
+      시뮬레이션하고, 그 변화가 나타나는 식품공학적 원리를 확인한 뒤 가장 비슷한 시판 우유 유형을
+      추천받는 활동입니다.
+    </p>
+    <div class="process">
+      <span class="step">1 설계</span><span class="arrow">&rarr;</span>
+      <span class="step">2 구조 시뮬레이션</span><span class="arrow">&rarr;</span>
+      <span class="step">3 특성 생성</span><span class="arrow">&rarr;</span>
+      <span class="step">4 원리 설명</span><span class="arrow">&rarr;</span>
+      <span class="step">5 유사 제품 추천</span>
+    </div>
+  </header>
+
+  <main class="grid">
+    <!-- LEFT: controls + visualization -->
+    <div>
+      <section class="card">
+        <h2>1. 나만의 우유 설계</h2>
+        <p class="card-note">슬라이더로 유지방 함량과 균질화 정도를 직접 설정하세요.</p>
+
+        <div class="control">
+          <div class="control-label">
+            <span>유지방 함량</span>
+            <span class="readout" id="fatReadout">3.4 %</span>
+          </div>
+          <input type="range" id="fatSlider" min="0" max="8" step="0.1" value="3.4" aria-label="유지방 함량">
+          <div class="scale-labels"><span>0% (무지방)</span><span>8% (고지방)</span></div>
+        </div>
+
+        <div class="control">
+          <div class="control-label">
+            <span>균질화 정도</span>
+            <span class="readout" id="homogReadout">중간(50)</span>
+          </div>
+          <input type="range" id="homogSlider" min="0" max="100" step="1" value="50" aria-label="균질화 정도">
+          <div class="scale-labels"><span>약</span><span>강</span></div>
+        </div>
+
+        <div class="reset-row">
+          <button class="reset" id="resetBtn" type="button">기본값(일반 우유)으로 재설정</button>
+        </div>
+      </section>
+
+      <section class="card">
+        <h2>2. 우유 구조 시뮬레이션</h2>
+        <p class="card-note">설정한 조건에 따라 지방구의 크기와 분산 정도를 실시간으로 표현합니다.</p>
+        <div class="viz-wrap">
+          <div class="viz-canvas-shell">
+            <canvas id="glass" width="380" height="460" role="img" aria-label="유지방 함량과 균질화 정도에 따른 지방구 분포 시각화"></canvas>
+          </div>
+          <div class="legend">
+            <div class="legend-row"><span class="legend-dot"></span> 균질화 전: 크고 불균일한 지방구</div>
+            <div class="legend-row"><span class="legend-dot small"></span> 균질화 후: 작고 균일한 지방구</div>
+            <div class="legend-row" id="creamingNote" style="color: var(--teal);"></div>
+          </div>
+        </div>
+      </section>
+    </div>
+
+    <!-- RIGHT: profile + principles + recommendation -->
+    <div>
+      <section class="card">
+        <h2>3. 예상 제품 특성</h2>
+        <p class="card-note">설정한 조건을 바탕으로 계산된 예상 제품 특성 프로파일입니다.</p>
+
+        <div class="stat">
+          <div class="stat-head"><span class="label">크리미한 정도</span><span class="value" id="creaminessVal">–</span></div>
+          <div class="meter"><i id="creaminessBar" style="width:0%"></i></div>
+        </div>
+        <div class="stat">
+          <div class="stat-head"><span class="label">풍미(진한 정도)</span><span class="value" id="flavorVal">–</span></div>
+          <div class="meter"><i id="flavorBar" style="width:0%"></i></div>
+        </div>
+        <div class="stat tone-teal">
+          <div class="stat-head"><span class="label">크림층 분리 안정성</span><span class="value" id="stabilityVal">–</span></div>
+          <div class="meter"><i id="stabilityBar" style="width:0%"></i></div>
+        </div>
+
+        <div class="kv-row">
+          <span class="k">질감</span>
+          <span class="v" id="textureVal">–</span>
+        </div>
+        <div class="kv-row">
+          <span class="k">예상 열량 (200ml 기준)</span>
+          <span class="v"><span id="kcalVal">–</span><span class="unit">kcal</span></span>
+        </div>
+
+        <h2 style="margin-top:22px;">4. 공학적 원리 설명</h2>
+        <p class="card-note">특성이 왜 그렇게 나타나는지 클릭해서 확인해 보세요.</p>
+
+        <details class="principle">
+          <summary>유지방 함량이 외관·질감·풍미에 미치는 원리</summary>
+          <div class="principle-body">
+            <p><strong>외관</strong> — 유지방 함량이 증가하면 지방구의 양이 증가하여 빛의 산란이 커지고,
+              더욱 불투명하고 진한 외관을 나타낸다.</p>
+            <p><strong>질감·풍미</strong> — 지방 성분이 증가하면서 크리미한 질감과 풍부한 풍미를 느끼기
+              쉬워진다.</p>
+          </div>
+        </details>
+
+        <details class="principle">
+          <summary>균질화 정도가 구조·안정성에 미치는 원리</summary>
+          <div class="principle-body">
+            <p>균질화 압력을 가하면 큰 지방구가 작은 지방구로 분산된다.</p>
+            <p>지방구가 균일하게 퍼지면서 크림층 분리가 감소하고, 보다 부드럽고 균일한 질감을
+              형성한다.</p>
+          </div>
+        </details>
+      </section>
+
+      <section class="card">
+        <h2>5. 가장 유사한 시판 우유 유형 추천</h2>
+        <p class="card-note">생성된 우유와 유지방 함량이 가장 가까운 시판 우유 유형과 영양성분을 비교합니다.</p>
+        <p class="match-name" id="matchName">–</p>
+        <p class="match-desc" id="matchDesc">–</p>
+        <div class="table-scroll">
+          <table class="compare">
+            <thead>
+              <tr>
+                <th>구분</th>
+                <th class="mine">나만의 우유</th>
+                <th id="matchColHead">비교 유형</th>
+              </tr>
+            </thead>
+            <tbody id="compareBody"></tbody>
+          </table>
+        </div>
+      </section>
+    </div>
+  </main>
+
+  <footer>
+    <span class="tag">데이터 마이닝 미사용 · 규칙 기반 계산</span>
+    <span>※ 위 수치는 일반적인 우유 유형의 평균적 특성을 바탕으로 한 참고용 근사치이며, 특정 시판 제품의
+      실측값이 아닙니다. 실제 제품 특성은 유지방 함량 외에 단백질 조성, 열처리 조건 등 여러 요인의
+      영향을 함께 받습니다.</span>
+  </footer>
+</div>
+
+<script>
+(function () {
+  var reduceMotion = window.matchMedia("(prefers-reduced-motion: reduce)").matches;
+
+  var fatSlider = document.getElementById("fatSlider");
+  var homogSlider = document.getElementById("homogSlider");
+  var fatReadout = document.getElementById("fatReadout");
+  var homogReadout = document.getElementById("homogReadout");
+  var resetBtn = document.getElementById("resetBtn");
+
+  var creaminessVal = document.getElementById("creaminessVal");
+  var flavorVal = document.getElementById("flavorVal");
+  var stabilityVal = document.getElementById("stabilityVal");
+  var creaminessBar = document.getElementById("creaminessBar");
+  var flavorBar = document.getElementById("flavorBar");
+  var stabilityBar = document.getElementById("stabilityBar");
+  var textureVal = document.getElementById("textureVal");
+  var kcalVal = document.getElementById("kcalVal");
+  var creamingNote = document.getElementById("creamingNote");
+
+  var matchName = document.getElementById("matchName");
+  var matchDesc = document.getElementById("matchDesc");
+  var matchColHead = document.getElementById("matchColHead");
+  var compareBody = document.getElementById("compareBody");
+
+  var categories = [
+    { name: "무지방 우유", fat: 0.1, desc: "유지방을 거의 제거해 칼로리를 크게 낮춘 유형." },
+    { name: "저지방 우유", fat: 1.0, desc: "유지방 함량을 낮춰 담백하고 가벼운 유형." },
+    { name: "저지방 우유(2%)", fat: 2.0, desc: "일반 우유보다 유지방을 줄인 중간 유형." },
+    { name: "일반(보통) 우유", fat: 3.4, desc: "표준화 공정을 거친 가장 흔한 흰 우유 유형." },
+    { name: "고지방/프리미엄 우유", fat: 4.5, desc: "유지방 함량을 높여 진한 풍미를 강조한 유형." },
+    { name: "크림 블렌드형", fat: 6.5, desc: "유지방 함량이 매우 높아 크림에 가까운 참고 유형." }
+  ];
+
+  function clamp(v, a, b) { return Math.max(a, Math.min(b, v)); }
+
+  function computeProfile(fat, homog) {
+    var creaminess = clamp(Math.round((fat / 8) * 85 + homog * 0.15), 0, 100);
+    var flavor = clamp(Math.round(15 + fat * 10), 0, 100);
+    var stability = clamp(Math.round(100 - fat * 7 * (1 - homog / 100)), 0, 100);
+    var kcal = Math.round(62.4 + 18 * fat);
+    var texture;
+    if (homog >= 70) texture = "부드럽고 균일한 질감";
+    else if (homog >= 35) texture = "약간의 지방 알갱이감이 남아있는 질감";
+    else texture = fat > 2 ? "지방구가 도드라져 다소 거친 질감" : "묽고 가벼운 질감";
+    return { creaminess: creaminess, flavor: flavor, stability: stability, kcal: kcal, texture: texture };
+  }
+
+  function nutrients(fat) {
+    var protein = 6.2;
+    var carb = 9.4;
+    var fatG = +(fat * 2).toFixed(1);
+    var kcal = Math.round(62.4 + 18 * fat);
+    return { protein: protein, carb: carb, fat: fatG, kcal: kcal };
+  }
+
+  function nearestCategory(fat) {
+    var best = categories[0];
+    var bestDiff = Infinity;
+    for (var i = 0; i < categories.length; i++) {
+      var d = Math.abs(categories[i].fat - fat);
+      if (d < bestDiff) { bestDiff = d; best = categories[i]; }
+    }
+    return best;
+  }
+
+  function updateSliderFill(el) {
+    var min = +el.min, max = +el.max, val = +el.value;
+    var pct = ((val - min) / (max - min)) * 100;
+    el.style.setProperty("--fill", pct + "%");
+  }
+
+  function render() {
+    var fat = +fatSlider.value;
+    var homog = +homogSlider.value;
+
+    fatReadout.textContent = fat.toFixed(1) + " %";
+    var homogLabel = homog < 30 ? "약" : homog < 70 ? "중간" : "강";
+    homogReadout.textContent = homogLabel + "(" + homog + ")";
+    updateSliderFill(fatSlider);
+    updateSliderFill(homogSlider);
+
+    var p = computeProfile(fat, homog);
+    creaminessVal.textContent = p.creaminess + " / 100";
+    flavorVal.textContent = p.flavor + " / 100";
+    stabilityVal.textContent = p.stability + " / 100";
+    creaminessBar.style.width = p.creaminess + "%";
+    flavorBar.style.width = p.flavor + "%";
+    stabilityBar.style.width = p.stability + "%";
+    textureVal.textContent = p.texture;
+    kcalVal.textContent = p.kcal;
+
+    if (fat > 1 && homog < 40) {
+      creamingNote.textContent = "⚠ 낮은 균질화로 크림층 분리가 발생하기 쉬운 조건";
+    } else {
+      creamingNote.textContent = "";
+    }
+
+    var cat = nearestCategory(fat);
+    var catNut = nutrients(cat.fat);
+    var mineNut = nutrients(fat);
+    matchName.textContent = cat.name + " (유지방 " + cat.fat.toFixed(1) + "%)";
+    matchDesc.textContent = cat.desc;
+    matchColHead.textContent = cat.name;
+    compareBody.innerHTML =
+      "<tr><td>유지방(%)</td><td>" + fat.toFixed(1) + "</td><td>" + cat.fat.toFixed(1) + "</td></tr>" +
+      "<tr><td>열량(kcal)</td><td>" + mineNut.kcal + "</td><td>" + catNut.kcal + "</td></tr>" +
+      "<tr><td>단백질(g)</td><td>" + mineNut.protein.toFixed(1) + "</td><td>" + catNut.protein.toFixed(1) + "</td></tr>" +
+      "<tr><td>탄수화물(g)</td><td>" + mineNut.carb.toFixed(1) + "</td><td>" + catNut.carb.toFixed(1) + "</td></tr>";
+
+    updateGlassTargets(fat, homog);
+  }
+
+  fatSlider.addEventListener("input", render);
+  homogSlider.addEventListener("input", render);
+  resetBtn.addEventListener("click", function () {
+    fatSlider.value = 3.4;
+    homogSlider.value = 50;
+    render();
+  });
+
+  // ---- Canvas: fat globule visualization ----
+  var canvas = document.getElementById("glass");
+  var ctx = canvas.getContext("2d");
+  var DPR = Math.min(window.devicePixelRatio || 1, 2);
+  var LOGICAL_W = 190, LOGICAL_H = 230;
+  canvas.width = LOGICAL_W * DPR;
+  canvas.height = LOGICAL_H * DPR;
+  canvas.style.width = LOGICAL_W + "px";
+  canvas.style.height = LOGICAL_H + "px";
+  ctx.scale(DPR, DPR);
+
+  var glass = {
+    topY: 20, botY: 210, topHalfW: 62, botHalfW: 50, cx: LOGICAL_W / 2
+  };
+
+  function glassPath() {
+    ctx.beginPath();
+    ctx.moveTo(glass.cx - glass.topHalfW, glass.topY);
+    ctx.lineTo(glass.cx - glass.botHalfW, glass.botY - 14);
+    ctx.quadraticCurveTo(glass.cx - glass.botHalfW, glass.botY, glass.cx - glass.botHalfW + 14, glass.botY);
+    ctx.lineTo(glass.cx + glass.botHalfW - 14, glass.botY);
+    ctx.quadraticCurveTo(glass.cx + glass.botHalfW, glass.botY, glass.cx + glass.botHalfW, glass.botY - 14);
+    ctx.lineTo(glass.cx + glass.topHalfW, glass.topY);
+    ctx.closePath();
+  }
+
+  function widthAtY(y) {
+    var t = (y - glass.topY) / (glass.botY - glass.topY);
+    return glass.topHalfW + (glass.botHalfW - glass.topHalfW) * t;
+  }
+
+  var circles = [];
+  var animating = false;
+
+  function rand(a, b) { return a + Math.random() * (b - a); }
+
+  function rebuildCircles(fat, homog) {
+    var count = Math.round(fat * 12);
+    var maxR = 8.5;
+    var baseR = lerp(8.5, 2, homog / 100);
+    var variance = lerp(4.5, 0.6, homog / 100);
+    var creamFactor = 1 - homog / 100;
+
+    var next = [];
+    for (var i = 0; i < count; i++) {
+      var r = clamp(baseR + rand(-variance, variance) * 0.6, 1, maxR + 2);
+      var randomY = rand(glass.topY + 14, glass.botY - 16);
+      var creamedY = glass.topY + 14 + (1 - r / (maxR + 2)) * 40 + rand(-6, 6);
+      var ty = lerp(randomY, creamedY, creamFactor);
+      ty = clamp(ty, glass.topY + 10, glass.botY - 16);
+      var w = widthAtY(ty) - r - 4;
+      var tx = glass.cx + rand(-1, 1) * w;
+
+      if (circles[i]) {
+        circles[i].tr = r; circles[i].tx = tx; circles[i].ty = ty;
+      } else {
+        next[i] = { x: tx, y: ty, r: r, tx: tx, ty: ty, tr: r, phase: rand(0, Math.PI * 2) };
+      }
+    }
+    if (circles.length > count) circles.length = count;
+    for (var j = 0; j < next.length; j++) if (next[j]) circles[j] = next[j];
+    for (var k = 0; k < circles.length; k++) {
+      if (!circles[k]) continue;
+    }
+  }
+
+  function lerp(a, b, t) { return a + (b - a) * t; }
+
+  function updateGlassTargets(fat, homog) {
+    rebuildCircles(fat, homog);
+    if (reduceMotion) {
+      circles.forEach(function (c) { c.x = c.tx; c.y = c.ty; c.r = c.tr; });
+      drawGlass(fat);
+    } else if (!animating) {
+      animating = true;
+      requestAnimationFrame(function loop() { step(fat); });
+    }
+    lastFat = fat;
+  }
+
+  var lastFat = 3.4;
+  var t0 = 0;
+
+  function step(fat) {
+    var settled = true;
+    for (var i = 0; i < circles.length; i++) {
+      var c = circles[i];
+      c.x = lerp(c.x, c.tx, 0.14);
+      c.y = lerp(c.y, c.ty, 0.14);
+      c.r = lerp(c.r, c.tr, 0.14);
+      if (Math.abs(c.x - c.tx) > 0.2 || Math.abs(c.y - c.ty) > 0.2 || Math.abs(c.r - c.tr) > 0.05) settled = false;
+    }
+    t0 += 0.02;
+    drawGlass(fat, t0);
+    if (settled) { animating = false; } else { requestAnimationFrame(function () { step(fat); }); }
+  }
+
+  function milkColor(fat) {
+    var t = clamp(fat / 8, 0, 1);
+    var r = Math.round(lerp(225, 255, t));
+    var g = Math.round(lerp(236, 248, t));
+    var b = Math.round(lerp(241, 232, t));
+    var alpha = lerp(0.55, 0.92, t);
+    return "rgba(" + r + "," + g + "," + b + "," + alpha + ")";
+  }
+
+  function drawGlass(fat, time) {
+    ctx.clearRect(0, 0, LOGICAL_W, LOGICAL_H);
+
+    // glass outline + fill
+    glassPath();
+    var grad = ctx.createLinearGradient(0, glass.topY, 0, glass.botY);
+    grad.addColorStop(0, milkColor(fat));
+    grad.addColorStop(1, milkColor(fat));
+    ctx.fillStyle = grad;
+    ctx.fill();
+    ctx.lineWidth = 2;
+    ctx.strokeStyle = "rgba(120,110,90,0.35)";
+    ctx.stroke();
+
+    // clip to glass for circles
+    ctx.save();
+    glassPath();
+    ctx.clip();
+    for (var i = 0; i < circles.length; i++) {
+      var c = circles[i];
+      var jitterX = reduceMotion ? 0 : Math.sin((time || 0) + c.phase) * 0.6;
+      var jitterY = reduceMotion ? 0 : Math.cos((time || 0) * 0.8 + c.phase) * 0.6;
+      var rg = ctx.createRadialGradient(
+        c.x + jitterX - c.r * 0.3, c.y + jitterY - c.r * 0.3, 0.3,
+        c.x + jitterX, c.y + jitterY, c.r
+      );
+      rg.addColorStop(0, "rgba(255,253,246,0.95)");
+      rg.addColorStop(1, "rgba(236,214,162,0.55)");
+      ctx.beginPath();
+      ctx.fillStyle = rg;
+      ctx.arc(c.x + jitterX, c.y + jitterY, Math.max(c.r, 0.6), 0, Math.PI * 2);
+      ctx.fill();
+    }
+    ctx.restore();
+
+    // rim highlight
+    ctx.beginPath();
+    ctx.moveTo(glass.cx - glass.topHalfW, glass.topY);
+    ctx.lineTo(glass.cx + glass.topHalfW, glass.topY);
+    ctx.strokeStyle = "rgba(120,110,90,0.5)";
+    ctx.lineWidth = 2;
+    ctx.stroke();
+  }
+
+  updateSliderFill(fatSlider);
+  updateSliderFill(homogSlider);
+  render();
+  if (!reduceMotion) {
+    setInterval(function () {
+      if (!animating) { animating = true; requestAnimationFrame(function loop() { step(lastFat); }); }
+    }, 2200);
+  }
+})();
+</script>
